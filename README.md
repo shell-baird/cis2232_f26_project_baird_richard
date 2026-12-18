@@ -2,6 +2,8 @@
 
 OSRS Gold Management Application
 
+Launched via OSRSApplication java class.
+
 ## Description
 
 | Description |
