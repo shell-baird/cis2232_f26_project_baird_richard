@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSRS - Customers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main>
+    <section class="panel">
+        <div class="page-heading">
+            <div>
+                <h2>Customer Management</h2>
+                <p class="muted">View, search and manage existing customers.</p>
+            </div>
+            <a class="button" th:href="@{/customers/new}">+ Add Customer</a>
+        </div>
+        <form th:action="@{/customers}" method="get" class="search-container">
+            <input name="search" aria-label="Search customers"
+                   th:value="${param.search != null ? param.search[0] : ''}"
+                   placeholder="Search username or character...">
+            <button type="submit">Search</button>
+            <a class="button secondary" th:href="@{/customers}">Clear</a>
+        </form>
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr><th>Username</th><th>Character</th><th>Email</th><th>Gold Amount</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${customers}">
+                    <td th:text="${c.userName}"></td>
+                    <td th:text="${c.characterName}"></td>
+                    <td th:text="${c.userEmail}"></td>
+                    <td th:text="${#numbers.formatInteger(c.goldPurchaseAmount, 1, 'COMMA')}"></td>
+                    <td class="actions">
+                        <a class="button" th:href="@{/customers/{u}/edit(u=${c.userName})}">Edit</a>
+                        <form method="post" th:action="@{/customers/{u}/delete(u=${c.userName})}"
+                              onsubmit="return confirm('Delete this customer?');">
+                            <button class="delete-button" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(customers)}">
+                    <td colspan="5" class="empty-message">No customers found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" th:text="|Showing ${#lists.size(customers)} customers|"></p>
+    </section>
+</main>
+<footer>OSRS Gold Management System</footer>
+</body>
+</html>

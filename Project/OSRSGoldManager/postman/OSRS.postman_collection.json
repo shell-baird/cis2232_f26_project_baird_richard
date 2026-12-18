@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "OSRS API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users",
+        "header": []
+      }
+    },
+    {
+      "name": "Add",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userName\": \"ApiDemo\", \"characterName\": \"Knight\", \"userEmail\": \"demo@example.com\", \"userAddress\": \"Demo address\", \"goldPurchaseAmount\": 1000000}"
+        }
+      }
+    },
+    {
+      "name": "Get one",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/ApiDemo",
+        "header": []
+      }
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/users/ApiDemo",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userName\": \"ApiDemo\", \"characterName\": \"Knight\", \"userEmail\": \"demo@example.com\", \"userAddress\": \"Demo address\", \"goldPurchaseAmount\": 2000000}"
+        }
+      }
+    },
+    {
+      "name": "Invalid add",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Secure without token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/secure/users",
+        "header": []
+      }
+    },
+    {
+      "name": "Secure with token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/secure/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/ApiDemo",
+        "header": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+type Query {
+ customers: [Customer!]!
+    searchItems(search: String!): [ItemPrice!]!
+}
+
+type ItemPrice {
+    id: Int!
+    name: String!
+    icon: String
+    members: Boolean!
+    high: Float
+    low: Float
+    highTime: Float
+    lowTime: Float
+}
+type Customer { id: ID!, userName: String!, characterName: String!, userEmail: String!, userAddress: String!, goldPurchaseAmount: String! }
+input CustomerInput { userName: String!, characterName: String!, userEmail: String!, userAddress: String!, goldPurchaseAmount: String! }
+type Mutation { addCustomer(input: CustomerInput!): Customer! }

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navbar">
+    <h1>OSRS Gold Management</h1>
+    <nav aria-label="Main navigation">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/customers/new}">Create Customer</a>
+        <a th:href="@{/customers}">Search Customers</a>
+        <a th:href="@{/osrs-prices.html}">Price Lookup</a>
+        <a th:href="@{/api-client.html}">REST API Client</a>
+    </nav>
+</header>
+</body>
+</html>

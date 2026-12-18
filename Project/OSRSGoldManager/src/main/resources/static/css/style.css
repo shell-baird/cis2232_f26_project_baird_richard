@@ -1,0 +1,81 @@
+/* Shared OSRS theme */
+:root {
+    --background: #121212;
+    --panel: #1d1d1d;
+    --input: #262626;
+    --border: #3b3b3b;
+    --gold: #e8bd56;
+    --text: #eeeeee;
+    --muted: #aaaaaa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.5 Arial, sans-serif; }
+header { background: var(--panel); padding: 24px 20px; text-align: center; border-bottom: 2px solid var(--gold); }
+header h1 { margin: 0; color: var(--gold); }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; margin-top: 18px; }
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+nav a { font-weight: bold; }
+main { max-width: 1200px; margin: 32px auto; padding: 0 20px; }
+main.narrow { max-width: 650px; }
+h2 { color: var(--gold); margin: 0 0 12px; }
+p { margin: 8px 0 16px; }
+.panel, .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 24px; margin-bottom: 24px; }
+.muted, .field-help, footer { color: var(--muted); }
+footer { text-align: center; padding: 24px; font-size: 14px; }
+/* Forms and actions */
+input, select { background: var(--input); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 12px; font: inherit; min-width: 0; }
+input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+input[readonly] { color: var(--muted); background: #181818; }
+button, .button { display: inline-block; background: var(--gold); color: #171717; border: 0; border-radius: 5px; padding: 11px 18px; font: bold 14px/1.5 Arial, sans-serif; cursor: pointer; text-align: center; text-decoration: none; }
+button:hover, .button:hover { background: #ffd77a; text-decoration: none; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.secondary { background: #383838; color: white; }
+.secondary:hover { background: #505050; }
+.delete-button { background: #a83232; color: white; }
+.delete-button:hover { background: #c94040; }
+.filters, .search-container, .form-buttons, .page-heading { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; }
+.page-heading { justify-content: space-between; }
+.filters input, .search-container input { flex: 1 1 220px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 7px; }
+.form-group input { width: 100%; }
+.field-help, .field-error { display: block; font-size: 13px; margin-top: 6px; }
+.error, .field-error { color: #ffaaaa; }
+.success { color: #4ade80; }
+.error-container { background: #351c1c; color: #ffaaaa; border: 1px solid #a83232; border-radius: 5px; padding: 15px; margin-bottom: 20px; }
+input.invalid { border-color: #e06060; }
+.form-buttons { border-top: 1px solid var(--border); padding-top: 20px; margin-bottom: 0; }
+.form-buttons button { flex: 1; }
+/* Tables and reports */
+.table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: 7px; }
+table { width: 100%; min-width: 650px; border-collapse: collapse; }
+th, td { padding: 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--gold); background: #292929; }
+tbody tr:hover { background: #262626; }
+.actions { white-space: nowrap; }
+.actions form { display: inline-block; }
+.actions .button, .actions button { padding: 7px 12px; }
+.empty-message { text-align: center; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { border-left: 4px solid var(--gold); margin: 0; }
+.stat-card h3 { color: var(--muted); font-size: 14px; margin: 0; }
+.stat-card p { color: var(--gold); font-size: 25px; font-weight: bold; margin: 8px 0 0; overflow-wrap: anywhere; }
+/* Grand Exchange */
+.buy-price, .real-value, .free { color: #4ade80; }
+.sell-price, .real-value-sell, .members { color: var(--gold); }
+.buy-price, .sell-price, .real-value, .real-value-sell, .item-name-text { font-weight: bold; }
+.real-value, .real-value-sell { white-space: nowrap; }
+.real-value-sell { margin-top: 5px; }
+.item-name-cell { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.item-icon { width: 36px; height: 36px; object-fit: contain; }
+@media (max-width: 600px) {
+    main { padding: 0 12px; margin: 20px auto; }
+    .panel { padding: 16px; }
+    header h1 { font-size: 24px; }
+    .search-container input, .filters input { flex-basis: 100%; }
+}
+
+textarea { width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--border); padding: 12px; border-radius: 5px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+

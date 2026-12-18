@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSRS - Customer Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main class="narrow">
+    <p><a th:href="@{/customers}">&larr; Back to customers</a></p>
+    <section class="panel">
+        <h2 th:text="${editing == true ? 'Edit Customer' : 'Create Customer'}">Customer Details</h2>
+        <p class="muted">Enter the customer and gold purchase information.</p>
+        <form th:action="@{/customers/save}" th:object="${customer}" method="post">
+            <input type="hidden" name="editing" th:value="${editing == true}">
+            <div class="error-container" th:if="${#fields.hasAnyErrors()}">
+                <strong>Please correct the following errors:</strong>
+                <ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+            </div>
+            <div class="form-group">
+                <label for="userName">Username</label>
+                <input type="text" id="userName" th:field="*{userName}"
+                       th:errorclass="invalid" maxlength="80" th:readonly="${editing == true}" required>
+                <span class="field-error" th:errors="*{userName}"></span>
+            </div>
+            <div class="form-group">
+                <label for="characterName">Character Name</label>
+                <input type="text" id="characterName" th:field="*{characterName}"
+                       th:errorclass="invalid" maxlength="80" required>
+                <span class="field-error" th:errors="*{characterName}"></span>
+            </div>
+            <div class="form-group">
+                <label for="userEmail">Email Address</label>
+                <input type="email" id="userEmail" th:field="*{userEmail}"
+                       th:errorclass="invalid" maxlength="254" required>
+                <span class="field-error" th:errors="*{userEmail}"></span>
+            </div>
+            <div class="form-group">
+                <label for="userAddress">Address</label>
+                <input type="text" id="userAddress" th:field="*{userAddress}"
+                       th:errorclass="invalid" maxlength="255" required>
+                <span class="field-error" th:errors="*{userAddress}"></span>
+            </div>
+            <div class="form-group">
+                <label for="goldPurchaseAmount">Gold Purchase Amount</label>
+                <input type="number" id="goldPurchaseAmount" th:field="*{goldPurchaseAmount}"
+                       th:errorclass="invalid" min="1000" step="1" required>
+                <span class="field-error" th:errors="*{goldPurchaseAmount}"></span>
+                <span class="field-help">Minimum purchase: 1,000 gold.</span>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" th:text="${editing == true ? 'Save Changes' : 'Create Customer'}">Save</button>
+                <a class="button secondary" th:href="@{/customers}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer>OSRS Gold Management System</footer>
+</body>
+</html>

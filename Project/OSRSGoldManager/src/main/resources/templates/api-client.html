@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSRS - REST Client</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<main class="narrow"><section class="panel">
+    <h2>REST API Client</h2><p class="muted">Test customer endpoints directly.</p>
+    <form id="clientForm">
+        <div class="form-group"><label for="method">Method</label><select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></div>
+        <div class="form-group"><label for="username">Username (optional for GET, required for PUT/DELETE)</label><input id="username"></div>
+        <div class="form-group"><label for="payload">JSON body (POST/PUT)</label><textarea id="payload" rows="8">{"userName":"Demo","characterName":"RuneKnight","userEmail":"demo@example.com","userAddress":"Demo Address","goldPurchaseAmount":1000}</textarea></div>
+        <button>Send Request</button></form><pre id="result" aria-live="polite"></pre>
+</section></main>
+<script th:inline="none">
+    document.getElementById('clientForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const method = document.getElementById('method').value;
+        const username = document.getElementById('username').value.trim();
+        const result = document.getElementById('result');
+        try {
+            if (['PUT','DELETE'].includes(method) && !username) throw new Error('Enter a username.');
+            const url = '/api/users' + (method !== 'POST' && username ? '/' + encodeURIComponent(username) : '');
+            const options = {method};
+            if (['POST','PUT'].includes(method)) {
+                options.headers = {'Content-Type':'application/json'};
+                options.body = document.getElementById('payload').value;
+            }
+            if (method === 'DELETE' && !confirm('Delete this customer?')) return;
+            const response = await fetch(url, options);
+            result.textContent = 'HTTP ' + response.status + '\n' + await response.text();
+        } catch (error) { result.textContent = error.message; }
+    });
+</script></body></html>

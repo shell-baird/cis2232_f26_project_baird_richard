@@ -1,0 +1,686 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>OSRS Gold Management</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}"
+          href="/css/style.css">
+</head>
+
+<body>
+
+<!-- Shared navigation bar -->
+<header th:replace="~{fragments/navbar :: navbar}">
+</header>
+<main>
+    <h2>Reporting Dashboard</h2>
+
+    <!-- DATA CONNECTION -->
+
+    <section class="panel">
+
+        <h2>Customer Data</h2>
+
+        <button
+                id="refreshButton"
+                onclick="loadDashboard()">
+
+            Refresh Reports
+
+        </button>
+
+        <p id="message" aria-live="polite">
+            Connecting to Java application...
+        </p>
+
+    </section>
+
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+
+            <h3>Total Customers</h3>
+
+            <p id="totalCustomers">0</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>Total Gold Purchased</h3>
+
+            <p id="totalGold">0</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>Total Sales Value</h3>
+
+            <p id="totalSales">$0.00</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>Average Gold Purchase</h3>
+
+            <p id="averageGold">0</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- CUSTOMER REPORT -->
+
+    <section class="panel">
+
+        <h2>Customer Purchase Report</h2>
+
+        <div class="filters">
+
+            <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search username or character..."
+            >
+
+            <select id="goldFilter">
+
+                <option value="all">All Purchases</option>
+
+                <option value="small">
+                    Under 1 Million Gold
+                </option>
+
+                <option value="medium">
+                    1M - 10M Gold
+                </option>
+
+                <option value="large">
+                    Over 10 Million Gold
+                </option>
+
+            </select>
+
+            <button onclick="exportCSV()">
+                Export CSV
+            </button>
+
+        </div>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>Username</th>
+
+                    <th>Character</th>
+
+                    <th>Email</th>
+
+                    <th>Gold Purchased</th>
+
+                    <th>Purchase Value</th>
+
+                </tr>
+
+                </thead>
+
+
+                <tbody id="customerTable">
+
+                <tr>
+
+                    <td colspan="5">
+                        Loading customer information...
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <p id="recordCount" class="muted">
+            0 records found
+        </p>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    OSRS Gold Management System | Customer Reporting
+
+</footer>
+
+
+<script th:inline="none">
+
+    // Gold purchase value from the Java application
+
+    const GOLD_VALUE = 0.00000025;
+
+
+    // Store customer records
+
+    let customers = [];
+
+
+    // LOAD CUSTOMERS FROM JAVA REST API
+
+    // LOAD CUSTOMERS FROM JAVA REST API
+
+    async function loadDashboard() {
+
+        const button = document.getElementById("refreshButton");
+
+        button.disabled = true;
+
+        try {
+
+            document.getElementById("message").textContent =
+                "Loading customer information...";
+
+            const response = await fetch("/api/users");
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to retrieve customers. HTTP Status: " +
+                    response.status
+                );
+            }
+
+            customers = await response.json();
+
+            loadSummary();
+
+            displayCustomers();
+
+            document.getElementById("message").textContent =
+                "Successfully connected! " +
+                customers.length +
+                " customer records loaded.";
+
+        } catch (error) {
+
+            document.getElementById("message").textContent =
+                "Connection error: " + error.message;
+
+            console.error(error);
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    }
+
+
+    // LOAD SALES SUMMARY FROM JAVA REST API
+
+    // CALCULATE DASHBOARD STATISTICS FROM JSON
+
+    function loadSummary() {
+
+        const totalCustomers = customers.length;
+
+        const totalGold = customers.reduce(
+            (sum, user) =>
+                sum + Number(user.goldPurchaseAmount || 0),
+            0
+        );
+
+        const totalSales = totalGold * GOLD_VALUE;
+
+        const averageGold = totalCustomers > 0
+            ? totalGold / totalCustomers
+            : 0;
+
+
+        document.getElementById("totalCustomers").textContent =
+            formatNumber(totalCustomers);
+
+        document.getElementById("totalGold").textContent =
+            formatNumber(totalGold);
+
+        document.getElementById("totalSales").textContent =
+            formatCurrency(totalSales);
+
+        document.getElementById("averageGold").textContent =
+            formatNumber(averageGold);
+
+    }
+
+    // async function loadSummary() {
+    //
+    //     const response = await fetch(
+    //         "/api/reports/summary"
+    //     );
+    //
+    //     if (!response.ok) {
+    //
+    //         throw new Error(
+    //             "Unable to retrieve sales summary."
+    //         );
+    //
+    //     }
+    //
+    //     const summary = await response.json();
+    //
+    //
+    //     document.getElementById("totalCustomers").textContent =
+    //         summary.totalCustomers.toLocaleString();
+    //
+    //
+    //     document.getElementById("totalGold").textContent =
+    //         formatNumber(summary.totalGold);
+    //
+    //
+    //     document.getElementById("totalSales").textContent =
+    //         formatCurrency(summary.totalSales);
+    //
+    //
+    //     document.getElementById("averageGold").textContent =
+    //         formatNumber(summary.averageGold);
+    //
+    // }
+
+
+    // FORMAT NUMBERS
+
+    function formatNumber(value) {
+
+        return Number(value || 0).toLocaleString(
+            "en-CA",
+            {
+                maximumFractionDigits: 2
+            }
+        );
+
+    }
+
+
+    // FORMAT CURRENCY
+
+    function formatCurrency(value) {
+
+        return new Intl.NumberFormat(
+            "en-CA",
+            {
+                style: "currency",
+                currency: "CAD"
+            }
+        ).format(value || 0);
+
+    }
+
+
+    // DISPLAY CUSTOMER INFORMATION
+
+    function displayCustomers() {
+
+        const search = document.getElementById(
+            "searchInput"
+        ).value.toLowerCase();
+
+
+        const filter = document.getElementById(
+            "goldFilter"
+        ).value;
+
+
+        const filteredCustomers = customers.filter(user => {
+
+            const username = String(
+                user.userName || ""
+            ).toLowerCase();
+
+
+            const character = String(
+                user.characterName || ""
+            ).toLowerCase();
+
+
+            const gold = Number(
+                user.goldPurchaseAmount || 0
+            );
+
+
+            const matchesSearch =
+                username.includes(search) ||
+                character.includes(search);
+
+
+            let matchesFilter = true;
+
+
+            if (filter === "small") {
+
+                matchesFilter = gold < 1000000;
+
+            }
+
+
+            if (filter === "medium") {
+
+                matchesFilter =
+                    gold >= 1000000 &&
+                    gold <= 10000000;
+
+            }
+
+
+            if (filter === "large") {
+
+                matchesFilter = gold > 10000000;
+
+            }
+
+
+            return matchesSearch && matchesFilter;
+
+        });
+
+
+        const table = document.getElementById(
+            "customerTable"
+        );
+
+
+        // Clear previous results
+
+        table.replaceChildren();
+
+
+        if (filteredCustomers.length === 0) {
+
+            const row = table.insertRow();
+
+            const cell = row.insertCell();
+
+            cell.colSpan = 5;
+
+            cell.textContent =
+                "No matching customers found.";
+
+        }
+
+
+        else {
+
+            filteredCustomers.forEach(user => {
+
+                const row = table.insertRow();
+
+
+                const gold = Number(
+                    user.goldPurchaseAmount || 0
+                );
+
+
+                const values = [
+
+                    user.userName || "",
+
+                    user.characterName || "",
+
+                    user.userEmail || "",
+
+                    formatNumber(gold),
+
+                    formatCurrency(
+                        gold * GOLD_VALUE
+                    )
+
+                ];
+
+
+                values.forEach(value => {
+
+                    const cell = row.insertCell();
+
+                    cell.textContent = value;
+
+                });
+
+            });
+
+        }
+
+
+        document.getElementById(
+            "recordCount"
+        ).textContent =
+            filteredCustomers.length + " records found";
+
+    }
+
+
+    // SEARCH CUSTOMERS
+
+    document.getElementById("searchInput")
+        .addEventListener("input", displayCustomers);
+
+
+    // FILTER CUSTOMERS
+
+    document.getElementById("goldFilter")
+        .addEventListener("change", displayCustomers);
+
+
+    // EXPORT CUSTOMER REPORT TO CSV
+
+    function exportCSV() {
+
+        const search = document.getElementById(
+            "searchInput"
+        ).value.toLowerCase();
+
+
+        const filter = document.getElementById(
+            "goldFilter"
+        ).value;
+
+
+        const filteredCustomers = customers.filter(user => {
+
+            const username = String(
+                user.userName || ""
+            ).toLowerCase();
+
+
+            const character = String(
+                user.characterName || ""
+            ).toLowerCase();
+
+
+            const gold = Number(
+                user.goldPurchaseAmount || 0
+            );
+
+
+            const matchesSearch =
+                username.includes(search) ||
+                character.includes(search);
+
+
+            let matchesFilter = true;
+
+
+            if (filter === "small") {
+
+                matchesFilter = gold < 1000000;
+
+            }
+
+
+            if (filter === "medium") {
+
+                matchesFilter =
+                    gold >= 1000000 &&
+                    gold <= 10000000;
+
+            }
+
+
+            if (filter === "large") {
+
+                matchesFilter = gold > 10000000;
+
+            }
+
+
+            return matchesSearch && matchesFilter;
+
+        });
+
+
+        if (filteredCustomers.length === 0) {
+
+            alert("There are no records to export.");
+
+            return;
+
+        }
+
+
+        const headers = [
+
+            "Username",
+
+            "Character",
+
+            "Email",
+
+            "Gold Purchased",
+
+            "Purchase Value"
+
+        ];
+
+
+        const rows = filteredCustomers.map(user => {
+
+            const gold = Number(
+                user.goldPurchaseAmount || 0
+            );
+
+
+            return [
+
+                user.userName || "",
+
+                user.characterName || "",
+
+                user.userEmail || "",
+
+                gold,
+
+                (gold * GOLD_VALUE).toFixed(2)
+
+            ];
+
+        });
+
+
+        // Escape CSV values safely
+
+        function escapeCSV(value) {
+
+            const safeValue = String(value);
+
+            const protectedValue =
+                /^[\s]*[=+\-@]/.test(safeValue)
+                    ? "'" + safeValue
+                    : safeValue;
+
+            return '"' +
+                protectedValue.replace(/"/g, '""') +
+                '"';
+
+        }
+
+
+        const csv = [
+
+            headers,
+
+            ...rows
+
+        ].map(row =>
+
+            row.map(escapeCSV).join(",")
+
+        ).join("\r\n");
+
+
+        const blob = new Blob(
+
+            ["\uFEFF" + csv],
+
+            {
+                type: "text/csv;charset=utf-8;"
+            }
+
+        );
+
+
+        const url = URL.createObjectURL(blob);
+
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = "osrs_customer_report.csv";
+
+        link.click();
+
+
+        URL.revokeObjectURL(url);
+
+    }
+
+
+    // AUTOMATICALLY LOAD DASHBOARD WHEN PAGE OPENS
+
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        loadDashboard
+    );
+
+
+</script>
+
+</body>
+
+</html>
